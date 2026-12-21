@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<!--
+  Copyright (c) 2026 Shubham Singh. All Rights Reserved.
+  This game (Tiny Farm) and its source code are protected by copyright law.
+  Unauthorized copying, modification, or redistribution is strictly prohibited.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="author" content="Shubham Singh">
+<meta name="copyright" content="Copyright (c) 2026 Shubham Singh. All Rights Reserved.">
+<title>Tiny Farm</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #3e210c;
+    --ink-mid: #5c3315;
+    --wood-tex:
+      repeating-linear-gradient(
+        0deg,
+        rgba(62, 33, 12, 0.07) 0px,
+        rgba(62, 33, 12, 0.07) 2px,
+        transparent 2px,
+        transparent 6px
+      ),
+      repeating-linear-gradient(
+        90deg,
+        rgba(255, 224, 175, 0.06) 0px,
+        rgba(255, 224, 175, 0.06) 18px,
+        transparent 18px,
+        transparent 38px
+      ),
+      linear-gradient(180deg, #e5ae6e 0%, #c68443 52%, #a2632b 100%);
+    --wood-dark-tex:
+      repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.08) 0px,
+        rgba(0, 0, 0, 0.08) 2px,
+        transparent 2px,
+        transparent 6px
+      ),
+      linear-gradient(180deg, #b8793e 0%, #8f5727 100%);
+    --cream: #fff6df;
+    --gold: #ffd447;
+    --gold-deep: #d98d12;
+    --emerald: #7ef06b;
+    --emerald-deep: #2b8e34;
+    --brass: radial-gradient(circle at 35% 30%, #fff0a8 0%, #e0a534 55%, #8f5f0e 100%);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+    color: var(--cream);
+    background: #10192b;
+  }
+
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 50% 25%, #283c63 0%, #152138 65%, #0c1321 100%);
+  }
+
+  .stage {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    height: 100dvh;
+    max-height: 920px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    background:
+      radial-gradient(240px 100px at 14% 205px, #254a30 68%, transparent 70%),
+      radial-gradient(260px 110px at 88% 202px, #21432b 68%, transparent 70%),
+      radial-gradient(300px 95px at 50% 216px, #2f5b35 66%, transparent 68%),
+      linear-gradient(180deg, #182447 0%, #263b6d 11%, #3a5780 18%, #4c7f43 24%, #3c6f37 56%, #295226 100%);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+  }
+
+  .stars {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 200px;
+    pointer-events: none;
+    z-index: 0;
+    background:
+      radial-gradient(1.8px 1.8px at 10% 22px, #fff8d6, transparent),
+      radial-gradient(1.4px 1.4px at 22% 58px, #ffffff, transparent),
+      radial-gradient(2.2px 2.2px at 36% 14px, #fff2a8, transparent),
+      radial-gradient(1.5px 1.5px at 49% 46px, #ffffff, transparent),
+      radial-gradient(1.9px 1.9px at 64% 18px, #fff6cc, transparent),
+      radial-gradient(1.4px 1.4px at 74% 66px, #e3eeff, transparent),
+      radial-gradient(2.1px 2.1px at 84% 26px, #fff5bd, transparent),
+      radial-gradient(1.4px 1.4px at 93% 54px, #ffffff, transparent),
+      radial-gradient(1.3px 1.3px at 5% 84px, #e9f2ff, transparent);
+    animation: starTwinkle 3.8s ease-in-out infinite alternate;
+  }
+  @keyframes starTwinkle { from { opacity: 0.6; } to { opacity: 1; } }
+
+  .cloud {
+    position: absolute;
+    z-index: 0;
+    pointer-events: none;
+    border-radius: 50px;
+    background: linear-gradient(180deg, rgba(215, 228, 255, 0.16), rgba(155, 178, 225, 0.05));
+    filter: blur(1px);
+  }
+  .cloud::before, .cloud::after { content: ""; position: absolute; border-radius: 50%; background: inherit; }
+  .cloud-1 { top: 38px; left: -20px; width: 110px; height: 24px; animation: cloudDrift 28s linear infinite; }
+  .cloud-1::before { width: 42px; height: 42px; left: 18px; top: -18px; }
+  .cloud-1::after { width: 32px; height: 32px; right: 20px; top: -12px; }
+  .cloud-2 { top: 72px; right: -40px; width: 130px; height: 22px; opacity: 0.75; animation: cloudDriftRev 34s linear infinite; }
+  .cloud-2::before { width: 46px; height: 46px; left: 26px; top: -20px; }
+  .cloud-2::after { width: 34px; height: 34px; right: 22px; top: -14px; }
+  @keyframes cloudDrift { 0% { transform: translateX(-30px); } 50% { transform: translateX(65px); } 100% { transform: translateX(-30px); } }
+  @keyframes cloudDriftRev { 0% { transform: translateX(20px); } 50% { transform: translateX(-70px); } 100% { transform: translateX(20px); } }
+
+  .horizon-trees { position: absolute; top: 132px; left: 0; right: 0; height: 75px; pointer-events: none; z-index: 0; opacity: 0.55; }
+  .lantern-cone {
+    position: absolute;
+    top: 18px;
+    left: -18px;
+    width: 150px;
+    height: 180px;
+    pointer-events: none;
+    z-index: 1;
+    background: radial-gradient(circle at 38% 18%, rgba(255, 208, 92, 0.36) 0%, rgba(255, 190, 68, 0.12) 45%, transparent 72%);
+    animation: conePulse 3.2s ease-in-out infinite alternate;
+  }
+  @keyframes conePulse { from { opacity: 0.78; transform: scale(0.97); } to { opacity: 1; transform: scale(1.04); } }
+
+  .rain-layer { position: absolute; inset: 0; pointer-events: none; z-index: 3; overflow: hidden; display: none; }
+  .rain-layer.on { display: block; }
+  .rain-streak {
+    position: absolute; top: -28px; width: 2px; height: 22px; border-radius: 2px;
+    background: linear-gradient(180deg, transparent, rgba(175, 225, 255, 0.72));
+    animation: rainFall 0.9s linear infinite;
+  }
+  @keyframes rainFall { to { transform: translate(-28px, 105dvh); } }
+
+  main {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    padding: calc(env(safe-area-inset-top, 0px) + 6px) 9px calc(env(safe-area-inset-bottom, 0px) + 7px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 5px;
+  }
+
+  .wood {
+    position: relative;
+    background: var(--wood-tex);
+    border: 3px solid var(--ink);
+    border-radius: 14px;
+    box-shadow: inset 0 2.5px 0 rgba(255, 242, 204, 0.5), inset 0 -3px 0 rgba(62, 33, 12, 0.28), 0 4px 0 var(--ink), 0 7px 14px rgba(0, 0, 0, 0.28);
+    text-shadow: 0 1px 0 rgba(52, 26, 10, 0.9);
+  }
+  .riveted::before, .riveted::after {
+    content: ""; position: absolute; top: 6px; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--brass); border: 1px solid var(--ink); box-shadow: 0 1px 0 rgba(255, 240, 190, 0.35); pointer-events: none;
+  }
+  .riveted::before { left: 7px; }
+  .riveted::after { right: 7px; }
+
+  .header { position: relative; display: flex; align-items: center; justify-content: center; padding-top: 8px; flex-shrink: 0; min-height: 58px; }
+  .moon {
+    position: absolute; top: -2px; right: 56px; width: 42px; height: 42px; border-radius: 50%; z-index: 0;
+    background: radial-gradient(circle at 68% 36%, rgba(165, 182, 215, 0.35) 0 12%, transparent 14%), radial-gradient(circle at 38% 66%, rgba(165, 182, 215, 0.28) 0 15%, transparent 17%), radial-gradient(circle at 34% 32%, #ffffff 0%, #eef4ff 55%, #c2d2f2 100%);
+    box-shadow: 0 0 24px 9px rgba(215, 230, 255, 0.4), 0 0 50px 16px rgba(175, 200, 255, 0.18);
+  }
+  .lantern-post { position: absolute; left: 0; top: 2px; width: 46px; height: 78px; z-index: 1; pointer-events: none; }
+  .lantern-bulb { animation: lanternFlick 2.8s ease-in-out infinite alternate; }
+  @keyframes lanternFlick { from { opacity: 0.8; filter: drop-shadow(0 0 5px rgba(255, 205, 80, 0.65)); } to { opacity: 1; filter: drop-shadow(0 0 13px rgba(255, 218, 95, 0.95)); } }
+
+  .sign {
+    position: relative; z-index: 2; padding: 5px 18px 7px; font-family: "Lilita One", "Fredoka", sans-serif;
+    font-size: 27px; line-height: 1; letter-spacing: 0.8px; color: #ffe388;
+    -webkit-text-stroke: 1.5px var(--ink); text-shadow: 0 3px 0 #6e3a12;
+    background: var(--wood-tex); border: 3px solid var(--ink); border-radius: 14px;
+    box-shadow: inset 0 2.5px 0 rgba(255, 242, 204, 0.55), 0 4px 0 var(--ink), 0 7px 14px rgba(0, 0, 0, 0.3);
+  }
+  .sign-sprout { position: absolute; top: -19px; left: 50%; transform: translateX(-50%); width: 34px; height: 24px; pointer-events: none; }
+
+  .shop-btn {
+    position: absolute; top: 5px; left: 0; z-index: 10; height: 38px; padding: 0 9px;
+    display: flex; align-items: center; gap: 4px; cursor: pointer; border-radius: 12px;
+    font: inherit; font-size: 12px; font-weight: 700; color: var(--cream); transition: transform 0.08s ease;
+  }
+  .mute {
+    position: absolute; top: 5px; right: 0; z-index: 10; width: 38px; height: 38px; padding: 0;
+    display: flex; align-items: center; justify-content: center; cursor: pointer; border-radius: 12px; transition: transform 0.08s ease;
+  }
+  .shop-btn:active, .mute:active { transform: scale(0.92); }
+
+  .goal { flex-shrink: 0; padding: 5px 10px 6px; text-align: center; font-size: 12.5px; font-weight: 600; }
+  .goal-title { display: flex; align-items: center; justify-content: center; gap: 5px; flex-wrap: nowrap; white-space: nowrap; }
+  .weather-badge {
+    display: inline-flex; align-items: center; gap: 3px; padding: 1px 6px; border-radius: 9px;
+    font-size: 10px; font-weight: 700; border: 1.5px solid var(--ink);
+    background: rgba(255, 246, 223, 0.16); color: #fff6df; white-space: nowrap;
+  }
+  .weather-badge.rain { background: linear-gradient(180deg, #56a8e8, #2b6fb3); color: #eef8ff; }
+  .weather-badge.boom {
+    background: linear-gradient(180deg, #ffe066, #d9820b); color: #3e210c; text-shadow: none;
+    box-shadow: 0 0 10px rgba(255, 212, 71, 0.75); animation: boomPulse 1.1s ease-in-out infinite alternate;
+  }
+  @keyframes boomPulse { from { transform: scale(1); } to { transform: scale(1.06); } }
+
+  .track {
+    position: relative; height: 18px; margin-top: 4px; border-radius: 10px;
+    background: #462510; border: 2px solid #2e1708; overflow: hidden; box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.5);
+  }
+  .fill {
+    position: relative; height: 100%; width: 5%; border-radius: 8px;
+    background: linear-gradient(180deg, #ffe97d 0%, #f7b61b 58%, #d4860f 100%);
+    box-shadow: 0 0 12px rgba(255, 210, 60, 0.8); transition: width 0.38s cubic-bezier(0.22, 1, 0.36, 1); overflow: hidden;
+  }
+  .fill::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(105deg, transparent 22%, rgba(255, 255, 255, 0.6) 50%, transparent 78%);
+    background-size: 200% 100%; animation: shimmer 2.3s linear infinite;
+  }
+  @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -100% 0; } }
+  .track span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #fff; text-shadow: 0 1.5px 2px #261205; }
+
+  .coin {
+    display: inline-block; width: 12px; height: 12px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff6b3 0%, #f5b81c 56%, #bd7b06 100%);
+    border: 1.5px solid #5e3504; vertical-align: -2px; flex-shrink: 0;
+  }
+
+  .task-bar {
+    flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 4px 9px; font-size: 11.5px; font-weight: 600; border-radius: 11px;
+    background: var(--wood-dark-tex); border: 2.5px solid var(--ink);
+    box-shadow: inset 0 1.5px 0 rgba(255, 240, 200, 0.25), 0 3px 0 var(--ink);
+  }
+  .task-bar.done { border-color: var(--gold); box-shadow: 0 0 10px rgba(255, 212, 71, 0.55), 0 3px 0 var(--ink); }
+  .task-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .task-badges { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .streak-badge {
+    display: none; padding: 1px 6px; border-radius: 8px; font-size: 10px; font-weight: 700;
+    background: linear-gradient(180deg, #ff9f43, #d35400); color: #fff; border: 1.5px solid var(--ink);
+  }
+  .streak-badge.on { display: inline-block; }
+  .task-prog { padding: 1px 7px; border-radius: 8px; background: #3d200d; border: 1.5px solid var(--ink); font-size: 10.5px; font-weight: 700; color: #ffe899; }
+  .task-bar.done .task-prog { background: #d98d12; color: #fff; }
+
+  .stats { flex-shrink: 0; display: grid; grid-template-columns: 1fr 0.92fr 1.38fr; gap: 6px; }
+  .stat { height: 46px; padding: 0 7px; display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 15px; font-weight: 700; white-space: nowrap; }
+  .stat svg { flex-shrink: 0; }
+  .energy-wrap { width: 100%; display: flex; flex-direction: column; gap: 3px; }
+  .energy-label { display: flex; align-items: center; gap: 3px; font-size: 12.5px; line-height: 1; white-space: nowrap; }
+  .bar { height: 9px; border-radius: 6px; background: #381d0c; border: 1.5px solid #261206; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 100%; border-radius: 4px; background: linear-gradient(180deg, #98fb86 0%, #3dc24e 65%, #2a9637 100%); transition: width 0.25s ease; }
+  .bump { display: inline-block; animation: bump 0.28s ease; }
+  @keyframes bump { 50% { transform: scale(1.3); color: #ffe878; } }
+
+  .farm-zone { position: relative; flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 10px 8px 12px; }
+  .farm {
+    position: relative; width: 100%; max-width: 396px; padding: 14px 9px 10px; border-radius: 17px;
+    background: radial-gradient(circle at 50% 42%, #a17748 0%, #7d5830 100%);
+    border: 3.5px solid var(--ink);
+    box-shadow: inset 0 0 0 2px rgba(255, 224, 175, 0.2), inset 0 4px 12px rgba(0, 0, 0, 0.28), 0 6px 0 #361e0c, 0 14px 26px rgba(0, 0, 0, 0.4);
+  }
+  .fence-top {
+    position: absolute; left: -6px; right: -6px; top: -11px; height: 17px; pointer-events: none;
+    background:
+      linear-gradient(var(--ink), var(--ink)) 0 4px / 100% 2px no-repeat,
+      linear-gradient(#d19654, #9c622c) 0 6px / 100% 5px no-repeat,
+      linear-gradient(var(--ink), var(--ink)) 0 11px / 100% 2px no-repeat,
+      repeating-linear-gradient(90deg, #b87c3e 0 10px, transparent 10px 66px);
+  }
+  .fence-post {
+    position: absolute; width: 12px; height: 22px; border-radius: 4px;
+    background: linear-gradient(90deg, #d99f5c, #9a622d); border: 2.5px solid var(--ink); z-index: 3; pointer-events: none;
+  }
+  .fp-tl { left: -7px; top: -14px; } .fp-tr { right: -7px; top: -14px; }
+  .fp-bl { left: -7px; bottom: -7px; } .fp-br { right: -7px; bottom: -7px; }
+
+  .bush-left { position: absolute; left: -14px; top: 34px; width: 34px; height: 26px; z-index: 4; pointer-events: none; }
+  .bush-right { position: absolute; right: -13px; top: 24px; width: 32px; height: 24px; z-index: 4; pointer-events: none; }
+  .well-wrap { position: absolute; right: -12px; bottom: -14px; width: 50px; height: 50px; z-index: 5; pointer-events: none; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.35)); }
+  .scarecrow-wrap { position: absolute; left: -14px; bottom: -12px; width: 44px; height: 52px; z-index: 5; pointer-events: none; display: none; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.35)); }
+  .scarecrow-wrap.on { display: block; }
+  .meadow-flower { position: absolute; pointer-events: none; z-index: 4; font-size: 12px; line-height: 1; }
+
+  .field { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; width: 100%; }
+  .plot {
+    position: relative; aspect-ratio: 1 / 1; width: 100%; border: 2.5px solid #447026; border-radius: 10px;
+    padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 26% 22%, rgba(255, 255, 255, 0.28), transparent 55%), linear-gradient(180deg, #9dd95b 0%, #72b33d 100%);
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.28), 0 2px 0 rgba(36, 62, 18, 0.5);
+    transition: transform 0.08s ease;
+  }
+  .plot:active { transform: scale(0.92); }
+  .plot.t {
+    border-color: #4d2c14;
+    background: repeating-linear-gradient(124deg, rgba(56, 30, 12, 0.3) 0px, rgba(56, 30, 12, 0.3) 4px, transparent 4px, transparent 10.5px), linear-gradient(180deg, #b88452 0%, #8f5c33 100%);
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.26), 0 2px 0 rgba(48, 25, 10, 0.52);
+  }
+  .plot.t.w {
+    border-color: #2b170a;
+    background:
+      radial-gradient(ellipse at 36% 60%, rgba(255, 255, 255, 0.55) 0 7%, transparent 10%),
+      radial-gradient(ellipse at 52% 68%, rgba(125, 190, 238, 0.78) 0 28%, rgba(64, 112, 155, 0.36) 36%, transparent 62%),
+      repeating-linear-gradient(124deg, rgba(24, 12, 4, 0.42) 0px, rgba(24, 12, 4, 0.42) 4px, transparent 4px, transparent 10.5px),
+      linear-gradient(180deg, #54331e 0%, #3d2414 100%);
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45), inset 0 -2px 5px rgba(170, 220, 255, 0.16), 0 2px 0 rgba(30, 16, 6, 0.52);
+  }
+  .plot.r {
+    border-color: #ffe570;
+    animation: readyHalo 1.2s ease-in-out infinite alternate;
+  }
+  @keyframes readyHalo {
+    from { box-shadow: inset 0 0 0 1.5px rgba(255, 240, 135, 0.7), 0 0 6px 1px rgba(255, 215, 70, 0.5); }
+    to { box-shadow: inset 0 0 0 2px rgba(255, 245, 165, 0.95), 0 0 14px 3px rgba(255, 225, 85, 0.85); }
+  }
+  .plot.w::after, .plot.r::before { content: "✦"; position: absolute; font-size: 10px; line-height: 1; pointer-events: none; animation: twinkle 1.25s ease-in-out infinite alternate; }
+  .plot.w::after { top: 3px; right: 4px; color: #d6f0ff; }
+  .plot.r::before { top: 3px; left: 4px; color: #ffe97d; }
+  @keyframes twinkle { from { opacity: 0.25; transform: scale(0.7); } to { opacity: 1; transform: scale(1.2); } }
+
+  svg.cr { width: 84%; height: 84%; filter: drop-shadow(0 2px 1px rgba(0, 0, 0, 0.35)); pointer-events: none; }
+  svg.cr *:not([fill="none"]) { stroke: var(--ink); stroke-width: 1.9; stroke-linejoin: round; }
+  .plot.r svg.cr { animation: harvestBob 0.82s ease-in-out infinite alternate; }
+  @keyframes harvestBob {
+    from { transform: translateY(0) scale(1); filter: drop-shadow(0 0 3px #ffd447) drop-shadow(0 2px 1px rgba(0,0,0,0.35)); }
+    to { transform: translateY(-3.5px) scale(1.07); filter: drop-shadow(0 0 10px #ffe97d) drop-shadow(0 2px 1px rgba(0,0,0,0.35)); }
+  }
+  .grass-deco { position: absolute; inset: 0; pointer-events: none; width: 100%; height: 100%; }
+  .jump { animation: tileJump 0.26s ease; }
+  @keyframes tileJump { 40% { transform: translateY(-5px) scale(1.08); } }
+  .shake { animation: tileShake 0.24s ease; }
+  @keyframes tileShake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+
+  .controls { flex-shrink: 0; display: flex; flex-direction: column; gap: 5px; }
+  .tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .tool, .crop {
+    font: inherit; color: var(--cream); cursor: pointer; background: var(--wood-tex);
+    border: 3px solid var(--ink); border-radius: 13px;
+    box-shadow: inset 0 2px 0 rgba(255, 240, 200, 0.45), 0 4px 0 var(--ink);
+    text-shadow: 0 1px 0 rgba(54, 28, 12, 0.9); transition: transform 0.08s ease;
+  }
+  .tool { height: 56px; padding: 3px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 12px; font-weight: 700; }
+  .tool svg.cr { width: 27px; height: 27px; }
+  .tool:active, .crop:active { transform: translateY(2px) scale(0.94); box-shadow: inset 0 2px 0 rgba(255, 240, 200, 0.35), 0 1px 0 var(--ink); }
+  .tool[aria-pressed="true"], .crop[aria-pressed="true"] { border-color: var(--emerald); box-shadow: 0 0 0 2px var(--emerald), 0 0 15px 2px rgba(126, 240, 107, 0.7), 0 4px 0 var(--ink); }
+
+  .crops { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+  .crops::-webkit-scrollbar { display: none; }
+  .crop { flex: 1 0 31%; min-width: 102px; min-height: 68px; padding: 5px 4px; display: flex; align-items: center; gap: 4px; text-align: left; }
+  .crop svg.cr { width: 28px; height: 31px; flex-shrink: 0; }
+  .crop-info { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+  .crop-info b { font-size: 11.5px; font-weight: 700; line-height: 1.1; white-space: nowrap; }
+  .crop-info span { font-size: 10px; font-weight: 600; line-height: 1.15; white-space: nowrap; display: flex; align-items: center; gap: 2px; color: #fff4d8; }
+  .crop-info .coin { width: 9px; height: 9px; border-width: 1px; }
+
+  .sleep {
+    width: 100%; height: 44px; border: 3px solid var(--ink); border-radius: 15px;
+    font: inherit; font-size: 16px; font-weight: 700; color: #ffffff; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    background: linear-gradient(180deg, #6be36f 0%, #3bb346 60%, #2b8e34 100%);
+    box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.45), 0 4px 0 var(--ink), 0 8px 16px rgba(0, 0, 0, 0.28);
+    text-shadow: 0 1.5px 0 #195920; transition: transform 0.08s ease;
+  }
+  .sleep:active { transform: translateY(2px) scale(0.95); }
+  .zz { font-family: "Lilita One", "Fredoka", sans-serif; font-size: 13px; color: #dcf7ff; animation: zzzFloat 2s ease-in-out infinite alternate; }
+  @keyframes zzzFloat { from { transform: translateY(-2px); opacity: 0.75; } to { transform: translateY(-7px); opacity: 1; } }
+
+  .msg { min-height: 17px; text-align: center; font-size: 12px; font-weight: 600; color: #ebffdb; text-shadow: 0 1.5px 2px rgba(0, 0, 0, 0.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .ff {
+    position: absolute; z-index: 1; width: 4.5px; height: 4.5px; border-radius: 50%;
+    background: #fff8a3; box-shadow: 0 0 9px 3px rgba(255, 240, 120, 0.78); pointer-events: none;
+    animation: ffDrift 8s ease-in-out infinite alternate, ffPulse 2.1s ease-in-out infinite alternate;
+  }
+  @keyframes ffDrift { to { transform: translate(var(--dx), var(--dy)); } }
+  @keyframes ffPulse { from { opacity: 0.12; } to { opacity: 0.98; } }
+
+  .pt { position: fixed; z-index: 50; pointer-events: none; width: 7px; height: 7px; margin: -3px; border-radius: 50%; animation: burst 0.68s ease-out forwards; }
+  @keyframes burst { to { transform: translate(var(--dx), var(--dy)) scale(0.2); opacity: 0; } }
+  .puff { width: var(--s); height: var(--s); margin: calc(var(--s) / -2); background: radial-gradient(#ebd4b5, #b08d63); opacity: 0.9; animation: puffAnim 0.72s ease-out forwards; }
+  @keyframes puffAnim { to { transform: translate(var(--dx), var(--dy)) scale(2.2); opacity: 0; } }
+  .drop { width: 6px; height: 9px; margin: -4px; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: #92d7fc; border: 1px solid #2b74a8; animation: dropFall 0.58s ease-in forwards; }
+  @keyframes dropFall { from { transform: translateY(0); opacity: 1; } to { transform: translateY(var(--dy)); opacity: 0; } }
+
+  .fx {
+    position: fixed; z-index: 60; pointer-events: none; font-family: "Lilita One", "Fredoka", sans-serif;
+    font-size: 24px; -webkit-text-stroke: 1.4px var(--ink); text-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+    display: flex; align-items: center; gap: 4px; animation: floatUp 1s ease-out forwards;
+  }
+  .fx.golden { font-size: 26px; color: #fff394 !important; text-shadow: 0 0 12px #ffb703, 0 2px 0 rgba(0, 0, 0, 0.5); }
+  @keyframes floatUp { from { transform: translate(-50%, -50%) scale(0.9); opacity: 1; } 20% { transform: translate(-50%, -62%) scale(1.1); opacity: 1; } to { transform: translate(-50%, -100px) scale(1); opacity: 0; } }
+
+  .night { position: fixed; inset: 0; z-index: 70; background: #091229; opacity: 0; pointer-events: none; transition: opacity 0.55s ease; }
+  .night.on { opacity: 0.94; }
+
+  .modal { position: fixed; inset: 0; z-index: 80; background: rgba(10, 20, 14, 0.8); display: none; align-items: center; justify-content: center; padding: 18px; }
+  .modal.on { display: flex; }
+  .modal-card { width: 100%; max-width: 340px; padding: 18px 14px 16px; text-align: center; }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .modal-head h2 { margin: 0; font-family: "Lilita One", "Fredoka", sans-serif; font-size: 23px; color: #ffe388; -webkit-text-stroke: 1.2px var(--ink); }
+  .close-btn { width: 32px; height: 32px; border-radius: 10px; border: 2.5px solid var(--ink); background: linear-gradient(180deg, #e06a5c, #b33b2e); color: #fff; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+
+  .shop-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 10px; margin-bottom: 8px; border-radius: 12px; background: var(--wood-dark-tex); border: 2.5px solid var(--ink); text-align: left; }
+  .shop-item b { display: block; font-size: 13px; color: #fff6df; }
+  .shop-item small { display: block; font-size: 10.5px; color: #f5dfb0; line-height: 1.25; }
+  .buy-btn {
+    flex-shrink: 0; padding: 6px 10px; border-radius: 10px; border: 2.5px solid var(--ink);
+    background: linear-gradient(180deg, #ffe066, #d99114); color: #3e210c; font: inherit; font-size: 12px; font-weight: 700;
+    cursor: pointer; text-shadow: none; display: inline-flex; align-items: center; gap: 4px;
+  }
+  .buy-btn:disabled { opacity: 0.65; background: linear-gradient(180deg, #8a7358, #63513d); color: #e6d7be; cursor: default; }
+  .reset-link { margin-top: 8px; background: none; border: 0; color: #ffd6c9; font: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; }
+  .end-card p { margin: 0 0 14px; font-size: 14px; line-height: 1.4; }
+  button:focus-visible { outline: 3px solid #ffe680; outline-offset: 2px; }
+
+  .farm-zone { container-type: size; }
+  .farm { width: min(100%, 396px, calc(100cqh - 6px)); }
+  @media (orientation: landscape) and (max-height: 760px) {
+    .stage { max-width: 900px; max-height: none; }
+    main {
+      display: grid; justify-content: center; column-gap: 8px; row-gap: 5px;
+      grid-template-columns: minmax(215px, 1fr) minmax(190px, min(412px, calc(100dvh - 24px), calc(100vw - 440px))) minmax(196px, 1fr);
+      grid-template-rows: auto auto auto 1fr;
+      grid-template-areas: "hd fm ct" "gl fm ct" "tk fm ct" "st fm ct";
+    }
+    .header { grid-area: hd; flex-wrap: wrap; justify-content: space-between; align-content: flex-start; gap: 8px 0; min-height: 101px; padding-top: 4px; }
+    .shop-btn, .mute { position: relative; top: auto; left: auto; right: auto; }
+    .shop-btn { order: 1; } .mute { order: 2; } .sign { order: 3; margin: 6px auto 0; }
+    .goal { grid-area: gl; } .goal-title { white-space: normal; flex-wrap: wrap; } .task-bar { grid-area: tk; }
+    .stats { grid-area: st; align-self: start; grid-template-columns: 1fr 1fr; } .stat:nth-child(3) { grid-column: 1 / -1; } .farm-zone { grid-area: fm; } .controls { grid-area: ct; align-self: center; }
+  }
+  @media (max-height: 340px) { .modal { padding: 4px; } .modal-card { max-height: 100%; overflow-y: auto; } }
+
+  .start-screen {
+    position: absolute; inset: 0; z-index: 30; container-type: size; background: inherit; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    transition: opacity 0.26s ease, transform 0.26s ease;
+  }
+  .start-screen::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 34%; pointer-events: none;
+    background: radial-gradient(1.6px 1.6px at 12% 18%, #fff, transparent), radial-gradient(1.4px 1.4px at 28% 42%, #fff, transparent),
+      radial-gradient(1.8px 1.8px at 47% 12%, #fff, transparent), radial-gradient(1.4px 1.4px at 63% 36%, #fff, transparent),
+      radial-gradient(1.6px 1.6px at 78% 22%, #fff, transparent), radial-gradient(1.4px 1.4px at 90% 46%, #fff, transparent);
+  }
+  .start-screen[hidden] { display: none; }
+  .start-screen.out { opacity: 0; transform: scale(1.03); }
+  .ss-moon { top: clamp(10px, 3cqh, 26px); right: clamp(14px, 7cqw, 60px); width: clamp(40px, 8cqh, 62px); height: clamp(40px, 8cqh, 62px); }
+  .ss-wrap { position: relative; z-index: 2; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(8px, 2.3cqh, 24px); padding: clamp(10px, 3cqh, 30px) 14px; }
+  .ss-left { display: contents; }
+  .ss-title { order: 1; margin: 0; font-weight: 400; font-size: clamp(30px, min(13cqw, 8.5cqh), 64px); padding: 0.16em 0.6em 0.24em; text-align: center; }
+  .ss-title { -webkit-text-stroke: max(1.5px, 0.045em) var(--ink); paint-order: stroke fill; }
+  .ss-title .sign-sprout { width: 0.95em; height: 0.68em; top: -0.62em; }
+  .ss-tag { order: 2; margin: 0; font-size: clamp(12px, min(3.8cqw, 2.3cqh), 18px); font-weight: 600; letter-spacing: 0.6px; color: #ffe9b0; text-shadow: 0 2px 0 rgba(40, 20, 5, 0.85); }
+  .ss-board { order: 3; --ts: clamp(40px, min(19cqw, 10cqh), 88px); width: auto; max-width: none; padding: clamp(8px, 1.6cqh, 14px); }
+  .ss-board .field { grid-template-columns: repeat(3, var(--ts)); gap: clamp(4px, 0.9cqh, 8px); width: auto; }
+  .ss-board .plot { pointer-events: none; }
+  .ss-play {
+    order: 4; position: relative; overflow: hidden; width: min(78cqw, 320px); height: clamp(50px, 9cqh, 76px);
+    border: 3px solid var(--ink); border-radius: 18px; cursor: pointer; color: #fff;
+    display: flex; align-items: center; justify-content: center; gap: 0.35em;
+    font-family: "Lilita One", "Fredoka", sans-serif; font-size: clamp(24px, 5cqh, 38px); letter-spacing: 2px;
+    background: linear-gradient(180deg, #6be36f 0%, #3bb346 60%, #2b8e34 100%);
+    box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.45), 0 5px 0 var(--ink), 0 10px 20px rgba(0, 0, 0, 0.32), 0 0 22px rgba(120, 240, 120, 0.45);
+    text-shadow: 0 2px 0 #195920; -webkit-text-stroke: 3px #195920; paint-order: stroke fill;
+    animation: ssPulse 1.7s ease-in-out infinite;
+  }
+  .ss-play::after { content: ""; position: absolute; top: 0; bottom: 0; width: 38%; left: -50%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.55), transparent); animation: ssShine 3.2s ease-in-out infinite; pointer-events: none; }
+  .ss-play:active { transform: translateY(3px) scale(0.95); animation: none; }
+  .ss-tri { width: 0.9em; height: 0.9em; filter: drop-shadow(0 2px 0 #195920); }
+  @keyframes ssPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.45), 0 5px 0 var(--ink), 0 10px 20px rgba(0, 0, 0, 0.32), 0 0 34px rgba(140, 255, 140, 0.75); } }
+  @keyframes ssShine { 0%, 55% { left: -50%; } 100% { left: 130%; } }
+  .ss-row { order: 5; display: flex; gap: 10px; }
+  .ss-btn { height: clamp(40px, 6.4cqh, 50px); padding: 0 14px; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; font: inherit; font-size: clamp(12px, 2.1cqh, 15px); font-weight: 700; color: var(--cream); border-radius: 12px; transition: transform 0.08s ease; }
+  .ss-btn svg { width: 21px; height: 21px; flex: none; }
+  .ss-btn:active { transform: scale(0.95); }
+  .ss-panel-wrap { position: absolute; inset: 0; z-index: 5; display: none; align-items: center; justify-content: center; padding: 14px; background: rgba(10, 20, 14, 0.74); }
+  .ss-panel-wrap.on { display: flex; }
+  .ss-panel-wrap .modal-card { max-height: 100%; overflow-y: auto; }
+  .ss-ph { margin: 0 0 12px; font-family: "Lilita One", "Fredoka", sans-serif; font-size: 24px; font-weight: 400; color: #ffe388; -webkit-text-stroke: 1.2px var(--ink); }
+  .ss-prow { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; font-weight: 700; color: var(--cream); }
+  .ss-btn.confirm { background: linear-gradient(180deg, #f08a76, #c44a35); }
+  .ss-close { width: 100%; margin-top: 4px; }
+  @container (min-aspect-ratio: 13/10) {
+    .ss-wrap { flex-direction: row; gap: 6cqw; }
+    .ss-left { display: flex; flex-direction: column; align-items: center; gap: clamp(6px, 2.2cqh, 18px); order: 1; }
+    .ss-board { order: 2; --ts: clamp(40px, min(13cqw, 17cqh), 92px); }
+    .ss-play { width: min(34cqw, 300px); height: clamp(48px, 13cqh, 72px); font-size: clamp(22px, 7cqh, 36px); }
+    .ss-title { font-size: clamp(28px, min(7cqw, 12cqh), 60px); }
+  }
+  @media (prefers-reduced-motion: reduce) { .ss-play, .ss-play::after { animation: none; } }
+
+  .shop-foot { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; }
+  .shop-foot .reset-link { margin-top: 0; }
+  .home-btn svg { width: 16px; height: 16px; flex: none; }
+  .home-btn:active, .hc-btn:active { transform: scale(0.95); }
+  .hc-title { margin: 0 0 8px; font-family: "Lilita One", "Fredoka", sans-serif; font-size: 23px; font-weight: 400; color: #ffe388; -webkit-text-stroke: 1.2px var(--ink); }
+  .hc-btns { display: flex; gap: 10px; justify-content: center; }
+  .hc-btn { padding: 9px 18px; font-size: 14px; }
+  .hc-go { background: linear-gradient(180deg, #6be36f, #2f9a3a); color: #fff; text-shadow: 0 1px 0 #195920; }
+</style>
+</head>
+<body oncontextmenu="return false;">
+<div class="stage" id="stage">
+  <div class="stars" aria-hidden="true"></div>
+  <div class="cloud cloud-1" aria-hidden="true"></div>
+  <div class="cloud cloud-2" aria-hidden="true"></div>
+  <div class="lantern-cone" aria-hidden="true"></div>
+  <div class="rain-layer" id="rain-layer" aria-hidden="true"></div>
+
+  <svg class="horizon-trees" viewBox="0 0 440 75" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 75 L0 45 Q20 20 40 48 Q65 18 90 50 L110 75 Z" fill="#1b3b27"/>
+    <path d="M325 75 L345 44 Q370 12 398 46 Q418 22 440 44 L440 75 Z" fill="#193624"/>
+  </svg>
+
+  <main>
+    <header class="header">
+      <div class="moon" aria-hidden="true"></div>
+      <svg class="lantern-post" viewBox="0 0 50 86" aria-hidden="true">
+        <rect x="6" y="4" width="9" height="82" rx="3" fill="#8f5829" stroke="#3e210c" stroke-width="2.5"/>
+        <rect x="4" y="6" width="33" height="8" rx="3" fill="#b06f36" stroke="#3e210c" stroke-width="2.5"/>
+        <line x1="29" y1="14" x2="29" y2="23" stroke="#3e210c" stroke-width="2.5"/>
+        <g class="lantern-bulb">
+          <path d="M21 23H37L35 41H23Z" fill="#ffd966" stroke="#3e210c" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M19 23L29 18L39 23Z" fill="#5e3a1c" stroke="#3e210c" stroke-width="2" stroke-linejoin="round"/>
+          <rect x="25" y="28" width="8" height="9" rx="2" fill="#fff7c2"/>
+        </g>
+      </svg>
+
+      <div class="sign riveted">
+        <svg class="sign-sprout" viewBox="0 0 40 28" aria-hidden="true">
+          <path d="M20 28V14" stroke="#285225" stroke-width="3" fill="none"/>
+          <path d="M20 17Q6 18 5 4Q20 3 20 17Z" fill="#7ce063" stroke="#285225" stroke-width="2"/>
+          <path d="M20 15Q34 16 35 2Q20 1 20 15Z" fill="#50b54b" stroke="#285225" stroke-width="2"/>
+        </svg>
+        Tiny Farm
+      </div>
+
+      <button class="shop-btn wood" id="shop-open" aria-label="Open Farm Shop"><span>🛒</span><span>Shop</span></button>
+      <button class="mute wood" id="snd" aria-label="Toggle Sound">
+        <svg id="snd-icon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff6df" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="#fff6df"/>
+          <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+          <path d="M18.5 5.5a9 9 0 0 1 0 13"/>
+        </svg>
+      </button>
+    </header>
+
+    <section class="wood riveted goal" aria-label="Season Goal Progress">
+      <div class="goal-title">
+        <span id="goal-label">Spring: Earn 1,000 <u class="coin"></u> by Day 28</span>
+        <span class="weather-badge" id="weather-badge">☀️ Sunny</span>
+      </div>
+      <div class="track">
+        <div class="fill" id="goalfill"></div>
+        <span id="goaltxt">50 / 1,000</span>
+      </div>
+    </section>
+
+    <section class="task-bar" id="task-bar" aria-label="Daily Bonus Task">
+      <span class="task-text" id="task-text">Task: Till 3 plots (+15 coins)</span>
+      <div class="task-badges">
+        <span class="streak-badge" id="streak-badge">🔥 3d +10%</span>
+        <span class="task-prog" id="task-prog">0/3</span>
+      </div>
+    </section>
+
+    <section class="stats" aria-label="Farm Stats">
+      <div class="wood stat">
+        <svg width="22" height="22" viewBox="0 0 30 30" aria-hidden="true">
+          <rect x="3" y="6" width="24" height="21" rx="4" fill="#fff" stroke="#3e210c" stroke-width="2.2"/>
+          <rect x="3" y="6" width="24" height="7" rx="3" fill="#e5484d" stroke="#3e210c" stroke-width="2.2"/>
+          <path d="M9 3V8M21 3V8" stroke="#3e210c" stroke-width="2.8" stroke-linecap="round"/>
+          <circle cx="20" cy="20" r="3.5" fill="#ffd447" stroke="#3e210c" stroke-width="1.5"/>
+        </svg>
+        <span>Day <span id="day">1</span></span>
+      </div>
+      <div class="wood stat">
+        <svg width="22" height="22" viewBox="0 0 34 32" aria-hidden="true">
+          <ellipse cx="17" cy="25" rx="12" ry="4.5" fill="#d99a14" stroke="#3e210c" stroke-width="2"/>
+          <ellipse cx="17" cy="20" rx="12" ry="4.5" fill="#f5b81c" stroke="#3e210c" stroke-width="2"/>
+          <ellipse cx="17" cy="15" rx="12" ry="4.5" fill="#ffd45a" stroke="#3e210c" stroke-width="2"/>
+          <ellipse cx="17" cy="10" rx="12" ry="4.5" fill="#ffe98a" stroke="#3e210c" stroke-width="2"/>
+        </svg>
+        <span id="coins">50</span>
+      </div>
+      <div class="wood stat">
+        <div class="energy-wrap">
+          <div class="energy-label">
+            <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" fill="#ffe04a" stroke="#3e210c" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+            <span><span id="en">20</span> Energy</span>
+          </div>
+          <div class="bar"><i id="enbar"></i></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="farm-zone" aria-label="Farm Grid">
+      <div class="farm">
+        <div class="fence-top" aria-hidden="true"></div>
+        <div class="fence-post fp-tl" aria-hidden="true"></div>
+        <div class="fence-post fp-tr" aria-hidden="true"></div>
+        <div class="fence-post fp-bl" aria-hidden="true"></div>
+        <div class="fence-post fp-br" aria-hidden="true"></div>
+
+        <svg class="bush-left" viewBox="0 0 42 32" aria-hidden="true">
+          <circle cx="14" cy="19" r="10" fill="#4aa641" stroke="#20421b" stroke-width="2.2"/>
+          <circle cx="27" cy="20" r="9" fill="#3a8c34" stroke="#20421b" stroke-width="2.2"/>
+          <circle cx="20" cy="13" r="9" fill="#68c953" stroke="#20421b" stroke-width="2.2"/>
+          <circle cx="15" cy="16" r="2.2" fill="#ff5454"/>
+          <circle cx="24" cy="18" r="2.2" fill="#ff5454"/>
+        </svg>
+        <svg class="bush-right" viewBox="0 0 42 32" aria-hidden="true">
+          <circle cx="15" cy="20" r="9" fill="#3a8c34" stroke="#20421b" stroke-width="2.2"/>
+          <circle cx="27" cy="18" r="10" fill="#54b545" stroke="#20421b" stroke-width="2.2"/>
+          <circle cx="21" cy="12" r="8" fill="#6ed158" stroke="#20421b" stroke-width="2.2"/>
+          <circle cx="26" cy="16" r="2.2" fill="#ff5454"/>
+        </svg>
+
+        <svg class="scarecrow-wrap" id="scarecrow-svg" viewBox="0 0 48 56" aria-hidden="true">
+          <rect x="22" y="20" width="4" height="34" fill="#8f5829" stroke="#3e210c" stroke-width="2"/>
+          <rect x="6" y="26" width="36" height="4" rx="2" fill="#8f5829" stroke="#3e210c" stroke-width="2"/>
+          <path d="M15 26H33L31 40H17Z" fill="#d96b38" stroke="#3e210c" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="24" cy="18" r="7" fill="#f5d19c" stroke="#3e210c" stroke-width="2"/>
+          <path d="M11 15L24 3L37 15Z" fill="#d9a13b" stroke="#3e210c" stroke-width="2" stroke-linejoin="round"/>
+          <rect x="13" y="13" width="22" height="3.5" rx="1.5" fill="#b37322" stroke="#3e210c" stroke-width="1.5"/>
+          <circle cx="21.5" cy="17.5" r="1.2" fill="#3e210c"/>
+          <circle cx="26.5" cy="17.5" r="1.2" fill="#3e210c"/>
+        </svg>
+
+        <svg class="well-wrap" viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M8 28L32 8L56 28Z" fill="#b36538" stroke="#3e210c" stroke-width="3" stroke-linejoin="round"/>
+          <rect x="13" y="28" width="5" height="19" fill="#8f5829" stroke="#3e210c" stroke-width="2"/>
+          <rect x="46" y="28" width="5" height="19" fill="#8f5829" stroke="#3e210c" stroke-width="2"/>
+          <rect x="9" y="45" width="46" height="15" rx="4" fill="#b0b8c2" stroke="#3e210c" stroke-width="3"/>
+          <ellipse cx="32" cy="45" rx="18" ry="4" fill="#6bc0f2" stroke="#3e210c" stroke-width="2"/>
+        </svg>
+
+        <span class="meadow-flower" style="left:32px;bottom:-11px" aria-hidden="true">🌼</span>
+        <span class="meadow-flower" style="left:50px;bottom:-12px;font-size:10px" aria-hidden="true">🌸</span>
+        <div class="field" id="field"></div>
+      </div>
+    </section>
+
+    <section class="controls" aria-label="Tools and Seeds">
+      <div class="tools" id="tools"></div>
+      <div class="crops" id="crops"></div>
+      <button class="sleep" id="sleep">
+        <span>Sleep and start next day</span>
+        <svg width="20" height="20" viewBox="0 0 26 26" aria-hidden="true">
+          <path d="M17 3A11 11 0 1 0 23 18A9 9 0 0 1 17 3Z" fill="#ffe878" stroke="#3e210c" stroke-width="2"/>
+        </svg>
+        <span class="zz">Zzz</span>
+      </button>
+      <div class="msg" id="msg" aria-live="polite">Pick Hoe, then tap grass to till it.</div>
+    </section>
+  </main>
+  <div class="start-screen" id="start-screen" role="dialog" aria-modal="true" aria-labelledby="ss-title">
+    <i class="moon ss-moon" aria-hidden="true"></i>
+    <div class="ss-wrap">
+      <div class="ss-left">
+        <h1 class="sign riveted ss-title" id="ss-title">Tiny Farm</h1>
+        <p class="ss-tag">Plant · Water · Harvest</p>
+        <button class="ss-play" id="ss-play" type="button"><svg class="ss-tri" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="#fff"/></svg><span>PLAY</span></button>
+        <div class="ss-row">
+          <button class="ss-btn wood" id="ss-settings" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="#fff6df" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.4"/><path d="M19.4 13.5a7.7 7.7 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.6 7.6 0 0 0 7 6.5l-2.4-1-2 3.4 2 1.6a7.7 7.7 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.4 1 2-3.4z"/></svg><span>Settings</span></button>
+          <button class="ss-btn wood" id="ss-sound" type="button" aria-label="Toggle Sound"><svg id="ss-snd-icon" viewBox="0 0 24 24" fill="none" stroke="#fff6df" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg><span>Sound</span></button>
+        </div>
+      </div>
+      <div class="farm ss-board" aria-hidden="true"><div class="field" id="ss-field"></div></div>
+    </div>
+    <div class="ss-panel-wrap" id="ss-panel" role="dialog" aria-modal="true" aria-label="Settings">
+      <div class="modal-card wood">
+        <h2 class="ss-ph">Settings</h2>
+        <div class="ss-prow"><span>Sound</span><button class="ss-btn wood" id="ss-p-sound" type="button">On</button></div>
+        <div class="ss-prow"><span>Progress</span><button class="ss-btn wood" id="ss-reset" type="button">Reset</button></div>
+        <button class="ss-btn wood ss-close" id="ss-close" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="night" id="night"></div>
+
+<div class="modal" id="shop-modal" role="dialog" aria-modal="true" aria-labelledby="shop-title">
+  <div class="wood riveted modal-card">
+    <div class="modal-head">
+      <h2 id="shop-title">Farm Shop</h2>
+      <button class="close-btn" id="shop-close" aria-label="Close Shop">✕</button>
+    </div>
+    <div class="shop-item">
+      <div><b>Copper Watering Can</b><small>Waters tapped tile + 2 adjacent planted tiles.</small></div>
+      <button class="buy-btn" id="buy-can">120 <u class="coin"></u></button>
+    </div>
+    <div class="shop-item">
+      <div><b>Energy Chai</b><small>Restores +8 Energy immediately (repeatable).</small></div>
+      <button class="buy-btn" id="buy-chai">35 <u class="coin"></u></button>
+    </div>
+    <div class="shop-item">
+      <div><b>Scarecrow</b><small>Protects crops & grants 25% double-growth chance.</small></div>
+      <button class="buy-btn" id="buy-scarecrow">200 <u class="coin"></u></button>
+    </div>
+    <div class="shop-foot">
+      <button class="buy-btn home-btn" id="home-open" type="button" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="#3e210c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11.5L12 4l8.5 7.5"/><path d="M6 10.5V20h12v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>Home</span></button>
+      <button class="reset-link" id="reset-game">Reset Save & Start Over</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="home-confirm" role="alertdialog" aria-modal="true" aria-labelledby="hc-title" aria-describedby="hc-text">
+  <div class="wood riveted modal-card end-card">
+    <h2 class="hc-title" id="hc-title">Back to Home?</h2>
+    <p id="hc-text">Your farm is saved automatically. Tap PLAY anytime to continue.</p>
+    <div class="hc-btns">
+      <button class="buy-btn hc-btn" id="hc-stay" type="button">Stay</button>
+      <button class="buy-btn hc-btn hc-go" id="hc-go" type="button">Go Home</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="end">
+  <div class="wood riveted modal-card end-card">
+    <h2 id="eh"></h2>
+    <p id="ep"></p>
+    <button class="sleep" id="again">Play again</button>
+  </div>
+</div>
+
+<script>
+// Basic Copy/Inspect shortcut protection
+document.addEventListener("keydown", function(e) {
+  if (e.key === "F12" || (e.ctrlKey && (e.key === "u" || e.key === "U" || e.key === "s" || e.key === "S")) || (e.ctrlKey && e.shiftKey && (e.key === "I" || e.key === "i" || e.key === "J" || e.key === "j" || e.key === "C" || e.key === "c"))) {
+    e.preventDefault();
+  }
+});
+
+(function() {
+  var SAVE_KEY = "tiny_farm_save_v1";
+  var LEVELS = [
+    { id: 1, name: "Spring", goal: 1000, days: 28, startCoins: 50,  crops: ["turnip", "berry", "pumpkin"] },
+    { id: 2, name: "Summer", goal: 2500, days: 25, startCoins: 120, crops: ["turnip", "berry", "pumpkin", "corn"] },
+    { id: 3, name: "Autumn", goal: 5000, days: 28, startCoins: 250, crops: ["turnip", "berry", "pumpkin", "corn", "carrot"] }
+  ];
+  var CROPS = {
+    turnip:  { n: "Turnip",     days: 3, cost: 4,  sell: 14 },
+    berry:   { n: "Strawberry", days: 4, cost: 8,  sell: 30 },
+    pumpkin: { n: "Pumpkin",    days: 6, cost: 15, sell: 70 },
+    corn:    { n: "Corn",       days: 5, cost: 22, sell: 110 },
+    carrot:  { n: "G. Carrot",  days: 4, cost: 35, sell: 185 }
+  };
+  var TOOLS = [["hoe", "Hoe"], ["plant", "Plant"], ["water", "Water"], ["harvest", "Harvest"]];
+  var TASKS = [
+    { type: "till",    target: 3, reward: 15, label: "Till 3 plots (+15)" },
+    { type: "plant",   target: 3, reward: 20, label: "Plant 3 seeds (+20)" },
+    { type: "water",   target: 4, reward: 20, label: "Water 4 crops (+20)" },
+    { type: "harvest", crop: "turnip", target: 2, reward: 30, label: "Harvest 2 Turnips (+30)" }
+  ];
+  var N = 36, MAXE = 20, S = null;
+  var holds = 0, LAST_SAVE = "", GAME_LOADED = false;
+
+  var store = {
+    get: function() { try { return window.localStorage.getItem(SAVE_KEY); } catch (e) { return null; } },
+    set: function(v) { try { window.localStorage.setItem(SAVE_KEY, v); } catch (e) {} },
+    del: function() { LAST_SAVE = ""; try { window.localStorage.removeItem(SAVE_KEY); } catch (e) {} }
+  };
+
+  function $(id) { return document.getElementById(id); }
+  function curLevel() { return LEVELS[S.level - 1] || LEVELS[0]; }
+  function pickTask(day) {
+    var tpl = TASKS[(day - 1) % TASKS.length];
+    return { type: tpl.type, crop: tpl.crop || null, target: tpl.target, reward: tpl.reward, label: tpl.label, progress: 0, done: false };
+  }
+
+  function saveGame() {
+    if (!GAME_LOADED || !S) return;
+    var j; try { j = JSON.stringify(S); } catch (e) { return; }
+    if (j !== LAST_SAVE) { LAST_SAVE = j; store.set(j); }
+  }
+  function sane(d) {
+    if (!d || typeof d !== "object" || !Array.isArray(d.plots) || d.plots.length !== N) return null;
+    var lvl = LEVELS[(d.level | 0) - 1]; if (!lvl || d.level !== (d.level | 0)) return null;
+    function num(v, lo, hi) { return typeof v === "number" && isFinite(v) && v >= lo && v <= hi; }
+    if (!num(d.day, 1, lvl.days) || !num(d.coins, 0, 1e8) || !num(d.en, 0, MAXE)) return null;
+    var pl = [];
+    for (var i = 0; i < N; i++) {
+      var p = d.plots[i]; if (!p || typeof p !== "object") return null;
+      var c = CROPS[p.c] ? p.c : null;
+      pl.push({ t: (p.t || c) ? 1 : 0, c: c, a: c && num(p.a, 0, CROPS[c].days) ? p.a : 0, w: c && p.w ? 1 : 0, d: num(p.d, 0, 1e6) ? (p.d | 0) % 8 : 0 });
+    }
+    d.plots = pl;
+    d.weather = (d.weather === "rain" || d.weather === "boom") ? d.weather : "sunny";
+    d.streak = num(d.streak, 0, 1e6) ? d.streak | 0 : 0;
+    d.copperCan = d.copperCan === true; d.scarecrow = d.scarecrow === true;
+    d.tool = (d.tool === "hoe" || d.tool === "plant" || d.tool === "water" || d.tool === "harvest") ? d.tool : "hoe";
+    d.crop = (CROPS[d.crop] && lvl.crops.indexOf(d.crop) >= 0) ? d.crop : "turnip";
+    var t = d.task;
+    if (!t || typeof t !== "object" || typeof t.type !== "string" || !num(t.target, 1, 100) || !num(t.reward, 0, 10000) || !num(t.progress, 0, 100) || typeof t.label !== "string") d.task = pickTask(d.day);
+    else { t.done = t.done === true; t.crop = CROPS[t.crop] ? t.crop : null; }
+    return d;
+  }
+  function loadGame() {
+    try {
+      var raw = store.get();
+      if (!raw) return false;
+      var data = sane(typeof raw === "string" ? JSON.parse(raw) : raw);
+      if (!data) return false;
+      S = data;
+      S.over = false; S.sleeping = false; S.last = -1;
+      $("rain-layer").classList.toggle("on", S.weather === "rain");
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function fresh(levelNum) {
+    var lvl = LEVELS[(levelNum || 1) - 1] || LEVELS[0];
+    S = {
+      level: lvl.id,
+      day: 1,
+      coins: lvl.startCoins,
+      en: MAXE,
+      tool: "hoe",
+      crop: "turnip",
+      plots: [],
+      over: false,
+      last: -1,
+      weather: "sunny",
+      copperCan: levelNum > 1 && S ? S.copperCan : false,
+      scarecrow: levelNum > 1 && S ? S.scarecrow : false,
+      streak: 0,
+      task: pickTask(1)
+    };
+    for (var i = 0; i < N; i++) S.plots.push({ t: 0, c: null, a: 0, w: 0, d: Math.floor(Math.random() * 8) });
+    $("rain-layer").classList.remove("on");
+    saveGame();
+  }
+
+  function say(t) { $("msg").textContent = t; }
+  function spend() {
+    if (S.en <= 0) { say("Out of energy. Sleep or sip Chai."); return false; }
+    S.en--; return true;
+  }
+
+  function advanceTask(type, cropKey, x, y) {
+    var tk = S.task;
+    if (!tk || tk.done || tk.type !== type) return;
+    if (tk.crop && tk.crop !== cropKey) return;
+    tk.progress++;
+    if (tk.progress >= tk.target) {
+      tk.progress = tk.target; tk.done = true; S.coins += tk.reward;
+      sfx("win"); floatTxt(x, y - 24, "TASK +" + tk.reward, "#ffe878", true); bump("coins");
+      say("Daily Task complete! +" + tk.reward + " coins!");
+      if (S.coins >= curLevel().goal) finish(true);
+    }
+  }
+
+  function actCore(i) {
+    if (S.over) return;
+    var p = S.plots[i], c = CROPS[S.crop];
+    if (S.tool === "hoe") {
+      if (p.t) { say("Soil is already tilled."); return; }
+      if (!spend()) return;
+      p.t = 1; S._ev = { type: "till" }; say("Tilled. Now plant a seed.");
+    } else if (S.tool === "plant") {
+      if (!p.t) { say("Till the grass with the Hoe first."); return; }
+      if (p.c) { say("Something is already growing here."); return; }
+      if (S.coins < c.cost) { say("Need " + c.cost + " coins for " + c.n + "."); return; }
+      if (!spend()) return;
+      S.coins -= c.cost; p.c = S.crop; p.a = 0; p.w = 0;
+      S._ev = { type: "plant", crop: S.crop }; say("Planted " + c.n + ". Water it today.");
+    } else if (S.tool === "water") {
+      if (!p.c) { say("Nothing to water here."); return; }
+      if (p.w) { say("Already watered today."); return; }
+      if (!spend()) return;
+      p.w = 1;
+      var extra = 0;
+      if (S.copperCan) {
+        var r = Math.floor(i / 6), col = i % 6, adj = [];
+        if (col > 0) adj.push(i - 1); if (col < 5) adj.push(i + 1);
+        if (r > 0) adj.push(i - 6); if (r < 5) adj.push(i + 6);
+        for (var j = 0; j < adj.length && extra < 2; j++) {
+          var ap = S.plots[adj[j]];
+          if (ap.c && !ap.w) { ap.w = 1; extra++; }
+        }
+      }
+      S._ev = { type: "water", count: 1 + extra };
+      say(extra > 0 ? ("Copper Can watered " + (1 + extra) + " crops!") : "Watered. Grows overnight.");
+    } else {
+      if (!p.c) { say("Nothing to harvest here."); return; }
+      var k = CROPS[p.c], cropKey = p.c;
+      if (p.a < k.days) { say(k.n + " needs " + (k.days - p.a) + " more watered day(s)."); return; }
+      if (!spend()) return;
+      var price = k.sell;
+      if (S.weather === "boom") price = Math.round(price * 1.5);
+      if (S.streak >= 3) price = Math.round(price * 1.1);
+      var isGolden = Math.random() < 0.10;
+      if (isGolden) price *= 2;
+      S.coins += price; p.c = null; p.a = 0; p.w = 0;
+      S._ev = { type: "harvest", crop: cropKey, golden: isGolden };
+      say((isGolden ? "GOLDEN " : "Sold ") + k.n + " for " + price + " coins!");
+      if (S.coins >= curLevel().goal) finish(true);
+    }
+    saveGame(); draw();
+  }
+
+  // Web Audio API Sound Engine
+  var AC = null, on = true, BUS = null, mt = null;
+  function ctx() {
+    if (!AC) { var C = window.AudioContext || window.webkitAudioContext; if (!C) return null; AC = new C(); }
+    if (AC.state === "suspended") AC.resume();
+    return AC;
+  }
+  function bus() {
+    var a = ctx(); if (BUS && BUS.a === a) return BUS.i;
+    var i = a.createGain(), lp = a.createBiquadFilter(), dl = a.createDelay(), fb = a.createGain(), wt = a.createGain();
+    i.gain.value = holds ? 0 : 0.8; lp.type = "lowpass"; lp.frequency.value = 3000;
+    dl.delayTime.value = 0.34; fb.gain.value = 0.36; wt.gain.value = 0.3;
+    i.connect(lp); lp.connect(a.destination); lp.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wt); wt.connect(a.destination);
+    BUS = { a: a, i: i }; return i;
+  }
+  function hold(add) {
+    if (add) holds++; else if (holds > 0) holds--;
+    if (BUS) BUS.i.gain.value = holds ? 0 : 0.8;
+  }
+  function tone(f, d, type, vol, when, to) {
+    var a = ctx(); if (!a || !on) return;
+    var t = a.currentTime + (when || 0), o = a.createOscillator(), g = a.createGain();
+    o.type = type || "sine"; o.frequency.setValueAtTime(f, t);
+    if (to) o.frequency.exponentialRampToValueAtTime(to, t + d);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.2, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g); g.connect(bus()); o.start(t); o.stop(t + d + 0.05);
+  }
+  function noise(d, f, vol, when, type) {
+    var a = ctx(); if (!a || !on) return;
+    var t = a.currentTime + (when || 0), n = Math.floor(a.sampleRate * d), b = a.createBuffer(1, n, a.sampleRate), x = b.getChannelData(0);
+    for (var i = 0; i < n; i++) x[i] = Math.random() * 2 - 1;
+    var s = a.createBufferSource(); s.buffer = b;
+    var fl = a.createBiquadFilter(); fl.type = type || "lowpass"; fl.frequency.value = f;
+    var g = a.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    s.connect(fl); fl.connect(g); g.connect(bus()); s.start(t);
+  }
+  function note(f, d, v, w) { tone(f, d, "sine", v, w || 0); tone(f * 2, d * 0.5, "sine", v * 0.2, w || 0); }
+  function music() {
+    if (mt) return;
+    var sc = [196, 247, 262, 294, 330, 392, 440, 523, 587];
+    (function loop() {
+      if (on) {
+        var n = 1 + Math.floor(Math.random() * 3), s = Math.floor(Math.random() * 5);
+        for (var i = 0; i < n; i++) note(sc[s + Math.floor(Math.random() * 4)], 3.5, 0.04, i * 0.8);
+      }
+      mt = setTimeout(loop, 3200 + Math.random() * 2800);
+    })();
+  }
+  function rp() { return 0.94 + Math.random() * 0.12; }
+  var SFX = {
+    hoe:     function() { noise(0.2, 360 * rp(), 0.34); tone(95 * rp(), 0.15, "sine", 0.28, 0, 52); },
+    plant:   function() { tone(330 * rp(), 0.12, "sine", 0.14, 0, 520); noise(0.08, 900, 0.05); },
+    water:   function() { noise(0.38, 1300 * rp(), 0.1, 0, "bandpass"); for (var i = 0; i < 3; i++) tone(480 + i * 130, 0.1, "sine", 0.05, 0.07 + i * 0.09, 900 + i * 100); },
+    harvest: function() { tone(523, 0.1, "sine", 0.13, 0, 784); note(784, 0.5, 0.07, 0.08); note(1047, 0.6, 0.06, 0.16); },
+    err:     function() { tone(175, 0.14, "sine", 0.1, 0, 125); },
+    tick:    function() { tone(620 * rp(), 0.05, "sine", 0.045); },
+    sleep:   function() { [392, 330, 262].forEach(function(f, i) { note(f, 0.9, 0.1, i * 0.32); }); },
+    morning: function() { [262, 330, 392, 523].forEach(function(f, i) { note(f, 0.9, 0.1, i * 0.18); }); },
+    win:     function() { [523, 659, 784, 1047, 1319].forEach(function(f, i) { note(f, 1, 0.12, i * 0.16); }); },
+    lose:    function() { [330, 294, 262].forEach(function(f, i) { note(f, 1, 0.1, i * 0.32); }); }
+  };
+  function sfx(k) { try { SFX[k](); music(); } catch (e) {} }
+
+  function later(el, ms) { setTimeout(function() { el.remove(); }, ms); }
+  function burst(x, y, k) {
+    var i, p;
+    if (k === "hoe") {
+      for (i = 0; i < 7; i++) {
+        p = document.createElement("i"); var a = Math.PI + Math.random() * Math.PI, d = 14 + Math.random() * 24;
+        p.className = "pt puff";
+        p.style.cssText = "left:" + x + "px;top:" + (y + 12) + "px;--dx:" + (Math.cos(a) * d) + "px;--dy:" + (Math.sin(a) * d * 0.6 - 6) + "px;--s:" + (8 + Math.random() * 9) + "px";
+        document.body.appendChild(p); later(p, 760);
+      } return;
+    }
+    if (k === "water") {
+      for (i = 0; i < 9; i++) {
+        p = document.createElement("i"); p.className = "pt drop";
+        p.style.cssText = "left:" + (x - 16 + Math.random() * 32) + "px;top:" + (y - 22 - Math.random() * 8) + "px;--dy:" + (30 + Math.random() * 16) + "px;animation-delay:" + (i * 28) + "ms";
+        document.body.appendChild(p); later(p, 900);
+      } return;
+    }
+    var col = { plant: ["#7ed957", "#c6f08a"], harvest: ["#ffd54a", "#fff3b0", "#ff9f43"] }[k] || ["#ffd54a"];
+    for (i = 0; i < (k === "harvest" ? 14 : 9); i++) {
+      p = document.createElement("i"); var ang = Math.random() * 6.28, dist = 20 + Math.random() * 32;
+      p.className = "pt";
+      p.style.cssText = "left:" + x + "px;top:" + y + "px;background:" + col[i % col.length] + ";--dx:" + (Math.cos(ang) * dist) + "px;--dy:" + (Math.sin(ang) * dist - 8) + "px";
+      document.body.appendChild(p); later(p, 720);
+    }
+  }
+  function floatTxt(x, y, t, c, isGolden) {
+    var s = document.createElement("b"); s.className = "fx" + (isGolden ? " golden" : "");
+    s.innerHTML = t + ' <u class="coin"></u>';
+    s.style.cssText = "left:" + x + "px;top:" + y + "px;color:" + (c || "var(--gold)");
+    document.body.appendChild(s); later(s, isGolden ? 1200 : 1000);
+  }
+  function bump(id) { var e = $(id); e.classList.remove("bump"); void e.offsetWidth; e.classList.add("bump"); }
+
+  function act(i) {
+    var el = $("field").children[i], r = el.getBoundingClientRect();
+    var x = r.left + r.width / 2, y = r.top + r.height / 2;
+    var e0 = S.en, c0 = S.coins, tool = S.tool;
+    S.last = i; S._ev = null; actCore(i);
+    if (S.en < e0) {
+      sfx(tool); burst(x, y, tool); bump("en");
+      var ev = S._ev;
+      if (ev && ev.golden) { burst(x, y, "harvest"); floatTxt(x, y - 14, "GOLDEN! +" + (S.coins - c0), "#fff394", true); bump("coins"); }
+      else if (S.coins > c0) { floatTxt(x, y, "+" + (S.coins - c0)); bump("coins"); }
+      else if (S.coins < c0) { floatTxt(x, y, "-" + (c0 - S.coins), "#ff948a"); bump("coins"); }
+      if (ev) {
+        var times = ev.count || 1;
+        for (var k = 0; k < times; k++) advanceTask(ev.type, ev.crop, x, y);
+        saveGame(); draw();
+      }
+    } else if (!S.over) {
+      sfx("err"); el.classList.add("shake"); setTimeout(function() { el.classList.remove("shake"); }, 260);
+    }
+  }
+
+  function sleep() {
+    if (S.over || S.sleeping) return;
+    S.sleeping = true; sfx("sleep"); $("night").classList.add("on");
+    setTimeout(function() {
+      var planted = 0, watered = 0;
+      S.plots.forEach(function(p) {
+        if (p.c) {
+          planted++;
+          if (p.w) {
+            watered++;
+            var grow = (S.scarecrow && Math.random() < 0.25) ? 2 : 1;
+            p.a = Math.min(CROPS[p.c].days, p.a + grow);
+          }
+        }
+        p.w = 0;
+      });
+      if (planted > 0 && watered === planted) S.streak++;
+      else if (planted > 0 && watered < planted) S.streak = 0;
+
+      if (S.day >= curLevel().days) {
+        $("night").classList.remove("on"); S.sleeping = false;
+        finish(S.coins >= curLevel().goal); return;
+      }
+      S.day++; S.en = MAXE; S.task = pickTask(S.day);
+      var roll = Math.random();
+      if (roll < 0.28) {
+        S.weather = "rain"; S.plots.forEach(function(p) { if (p.c) p.w = 1; });
+        $("rain-layer").classList.add("on"); say("Rainy Day! All crops auto-watered.");
+      } else if (roll < 0.50) {
+        S.weather = "boom"; $("rain-layer").classList.remove("on"); say("Market Boom 1.5x! Harvest now.");
+      } else {
+        S.weather = "sunny"; $("rain-layer").classList.remove("on"); say("Day " + S.day + ". Time to water & harvest.");
+      }
+      saveGame(); draw(); $("night").classList.remove("on"); S.sleeping = false; sfx("morning");
+    }, 1100);
+  }
+
+  function finish(win) {
+    S.over = true; draw(); sfx(win ? "win" : "lose");
+    var hasNext = win && S.level < LEVELS.length;
+    $("eh").textContent = win ? (hasNext ? curLevel().name + " Complete!" : "Grand Harvest Victory!") : "Season Ended";
+    $("ep").textContent = win
+      ? ("Reached " + S.coins + " coins on Day " + S.day + "." + (hasNext ? " Ready for " + LEVELS[S.level].name + "!" : " You beat all 3 seasons!"))
+      : ("Finished with " + S.coins + " / " + curLevel().goal + " coins. Try again!");
+    $("again").textContent = hasNext ? ("Start " + LEVELS[S.level].name) : "Play again";
+    $("again").onclick = function() {
+      $("end").classList.remove("on");
+      fresh(hasNext ? S.level + 1 : 1);
+      say(hasNext ? ("Welcome to " + curLevel().name + "! New crop unlocked.") : "Pick Hoe, then tap grass to till it.");
+      draw();
+    };
+    $("end").classList.add("on");
+  }
+
+  function svg(body, vb) { return '<svg class="cr" viewBox="' + (vb || "0 0 40 44") + '" aria-hidden="true">' + body + '</svg>'; }
+  var ART = {
+    seed: svg('<ellipse cx="20" cy="27" rx="10" ry="12" fill="#8c4820"/><path d="M11 21Q20 13 29 21Q20 25 11 21Z" fill="#b86b35"/>'),
+    sprout: svg('<path d="M20 40V23" stroke="#3e8e41" stroke-width="3" fill="none"/><path d="M20 26Q6 27 6 13Q20 12 20 26Z" fill="#7ce063"/><path d="M20 24Q34 25 34 10Q20 9 20 24Z" fill="#52b84d"/>'),
+    leafy: svg('<path d="M20 40V19" stroke="#3e8e41" stroke-width="3" fill="none"/><path d="M20 29Q4 31 4 15Q20 13 20 29Z" fill="#7ce063"/><path d="M20 27Q36 29 36 13Q20 11 20 27Z" fill="#52b84d"/><path d="M20 21Q12 13 20 3Q28 13 20 21Z" fill="#63c758"/>'),
+    turnip: svg('<path d="M20 18Q10 14 8 3Q18 3 20 16Z" fill="#43a047"/><path d="M20 18Q30 14 32 3Q22 3 20 16Z" fill="#66bb6a"/><path d="M7 23Q7 42 20 42Q33 42 33 23Q20 16 7 23Z" fill="#f7eef8"/><path d="M7 23Q20 16 33 23Q32 29 20 29Q8 29 7 23Z" fill="#b54db3"/>'),
+    berry: svg('<ellipse cx="11" cy="22" rx="9" ry="5" fill="#3f9e45" transform="rotate(-20 11 22)"/><ellipse cx="29" cy="22" rx="9" ry="5" fill="#52b84d" transform="rotate(20 29 22)"/><path d="M9 30Q5 31 7 37Q9 41 12 40Q16 38 15 32Q13 29 9 30Z" fill="#e53935"/><path d="M27 31Q23 32 24 38Q26 42 30 40Q34 37 33 33Q31 30 27 31Z" fill="#e53935"/><circle cx="20" cy="13" r="3" fill="#fff"/>'),
+    pumpkin: svg('<ellipse cx="20" cy="27" rx="16" ry="13" fill="#f58b1f"/><path d="M20 14Q12 27 20 40M20 14Q28 27 20 40" stroke="#c4650a" stroke-width="2" fill="none"/><rect x="18" y="8" width="4" height="8" rx="1.5" fill="#4a8a3a"/>'),
+    corn: svg('<path d="M12 38Q10 22 18 14L22 14Q30 22 28 38Z" fill="#5bbd52"/><ellipse cx="20" cy="22" rx="7" ry="13" fill="#ffd447"/><path d="M14 18H26M14 23H26M14 28H26" stroke="#d49312" stroke-width="1.5"/>'),
+    carrot: svg('<path d="M20 15Q12 10 11 2Q18 4 20 14Z" fill="#52b84d"/><path d="M20 15Q28 10 29 2Q22 4 20 14Z" fill="#7ce063"/><path d="M11 16H29L20 42Z" fill="#ffbe2e"/><path d="M15 22H25M17 29H23" stroke="#d9820b" stroke-width="1.6"/>')
+  };
+  var TICON = {
+    hoe: svg('<path d="M9 34L27 9" stroke="#8a5a2b" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M21 6Q33 6 35 16Q27 18 23 14Z" fill="#c0ccd4" stroke="#3e210c" stroke-width="1.8"/>', "0 0 40 40"),
+    plant: svg('<path d="M12 14Q8 30 10 36H30Q32 30 28 14Z" fill="#dcb97e" stroke="#3e210c" stroke-width="2"/><path d="M13 14L16 8H24L27 14Z" fill="#cca462" stroke="#3e210c" stroke-width="2"/><path d="M20 25Q14 25 14 20Q20 20 20 25Z" fill="#7ce063"/><path d="M20 24Q26 24 26 19Q20 19 20 24Z" fill="#52b84d"/>', "0 0 40 40"),
+    water: svg('<path d="M8 16H26V32Q26 34 24 34H10Q8 34 8 32Z" fill="#6fbbf0" stroke="#3e210c" stroke-width="2"/><path d="M26 20L35 11" stroke="#3b7fb0" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="37" cy="17" r="2" fill="#9fd8ff"/>', "0 0 40 40"),
+    harvest: svg('<path d="M6 18H34L30 34H10Z" fill="#cf8e46" stroke="#3e210c" stroke-width="2"/><path d="M10 18Q20 3 30 18" stroke="#3e210c" stroke-width="3" fill="none"/>', "0 0 40 40")
+  };
+  var GRASS_SVG = [
+    "",
+    '<svg class="grass-deco" viewBox="0 0 40 40"><circle cx="28" cy="28" r="2.2" fill="#fff"/><circle cx="28" cy="28" r="1" fill="#ffd447"/></svg>',
+    '<svg class="grass-deco" viewBox="0 0 40 40"><path d="M10 30L12 25M12 30L14 26" stroke="#4e8c2f" stroke-width="1.5" stroke-linecap="round"/></svg>',
+    '<svg class="grass-deco" viewBox="0 0 40 40"><circle cx="13" cy="14" r="2" fill="#5aa83c"/><circle cx="16" cy="14" r="2" fill="#5aa83c"/><circle cx="14.5" cy="11.5" r="2" fill="#5aa83c"/></svg>',
+    '<svg class="grass-deco" viewBox="0 0 40 40"><circle cx="12" cy="27" r="2.1" fill="#fff"/><circle cx="12" cy="27" r="0.9" fill="#ffd447"/></svg>',
+    "", "", ""
+  ];
+
+  function draw() {
+    var lvl = curLevel();
+    $("day").textContent = S.day;
+    $("coins").textContent = S.coins;
+    $("en").textContent = S.en;
+    $("enbar").style.width = Math.min(100, S.en / MAXE * 100) + "%";
+    $("goal-label").innerHTML = lvl.name + ': Earn ' + lvl.goal.toLocaleString() + ' <u class="coin"></u> by Day ' + lvl.days;
+    $("goalfill").style.width = Math.min(100, S.coins / lvl.goal * 100) + "%";
+    $("goaltxt").textContent = S.coins + " / " + lvl.goal.toLocaleString();
+
+    var wb = $("weather-badge");
+    wb.className = "weather-badge" + (S.weather === "rain" ? " rain" : (S.weather === "boom" ? " boom" : ""));
+    wb.textContent = S.weather === "rain" ? "🌧️ Rainy" : (S.weather === "boom" ? "✨ Boom 1.5x!" : "☀️ Sunny");
+
+    var tb = $("task-bar"), tk = S.task;
+    tb.classList.toggle("done", tk.done);
+    $("task-text").textContent = (tk.done ? "✓ " : "Task: ") + tk.label;
+    $("task-prog").textContent = tk.done ? "DONE" : (tk.progress + "/" + tk.target);
+
+    var sb = $("streak-badge");
+    sb.classList.toggle("on", S.streak >= 3);
+    if (S.streak >= 3) sb.textContent = "🔥 " + S.streak + "d +10%";
+
+    $("scarecrow-svg").classList.toggle("on", !!S.scarecrow);
+
+    $("buy-can").textContent = S.copperCan ? "Owned" : "120 🪙";
+    $("buy-can").disabled = S.copperCan || S.coins < 120;
+    $("buy-chai").disabled = S.coins < 35;
+    $("buy-scarecrow").textContent = S.scarecrow ? "Owned" : "200 🪙";
+    $("buy-scarecrow").disabled = S.scarecrow || S.coins < 200;
+
+    var f = $("field"); f.innerHTML = "";
+    S.plots.forEach(function(p, i) {
+      var b = document.createElement("button");
+      var ready = p.c && p.a >= CROPS[p.c].days;
+      b.className = "plot" + (p.t ? " t" : "") + (p.w ? " w" : "") + (ready ? " r" : "") + (S.last === i ? " jump" : "");
+      var art = !p.c ? "" : (ready ? ART[p.c] : (p.a === 0 ? ART.seed : (p.a < CROPS[p.c].days - 1 ? ART.sprout : ART.leafy)));
+      b.innerHTML = (p.t ? "" : (GRASS_SVG[p.d] || "")) + art;
+      b.setAttribute("aria-label", "Plot " + (i + 1));
+      b.onclick = function() { act(i); };
+      f.appendChild(b);
+    });
+    S.last = -1;
+
+    var t = $("tools"); t.innerHTML = "";
+    TOOLS.forEach(function(x) {
+      var b = document.createElement("button"); b.className = "tool";
+      b.setAttribute("aria-pressed", S.tool === x[0]);
+      b.innerHTML = TICON[x[0]] + "<span>" + x[1] + "</span>";
+      b.onclick = function() { S.tool = x[0]; sfx("tick"); draw(); };
+      t.appendChild(b);
+    });
+
+    var c = $("crops"); c.innerHTML = "";
+    lvl.crops.forEach(function(k) {
+      var v = CROPS[k], b = document.createElement("button");
+      b.className = "crop"; b.setAttribute("aria-pressed", S.crop === k);
+      b.innerHTML = ART[k] + '<div class="crop-info"><b>' + v.n + '</b><span>Seed: ' + v.cost + ' <u class="coin"></u></span><span>Sell: ' + v.sell + ' <u class="coin"></u></span><span>' + v.days + ' days</span></div>';
+      b.onclick = function() { S.crop = k; S.tool = "plant"; sfx("tick"); draw(); };
+      c.appendChild(b);
+    });
+  }
+
+  (function() {
+    var st = $("stage");
+    for (var i = 0; i < 15; i++) {
+      var d = document.createElement("i"); d.className = "ff";
+      d.style.cssText = "left:" + (4 + Math.random() * 92) + "%;top:" + (10 + Math.random() * 82) + "%;--dx:" + (Math.random() * 50 - 25) + "px;--dy:" + (Math.random() * 44 - 22) + "px;animation-delay:" + (-Math.random() * 7) + "s," + (-Math.random() * 2) + "s";
+      st.appendChild(d);
+    }
+    var rl = $("rain-layer");
+    for (var j = 0; j < 26; j++) {
+      var rs = document.createElement("i"); rs.className = "rain-streak";
+      rs.style.cssText = "left:" + (Math.random() * 110) + "%;animation-delay:" + (-Math.random() * 0.9) + "s;animation-duration:" + (0.7 + Math.random() * 0.35) + "s";
+      rl.appendChild(rs);
+    }
+  })();
+
+  $("shop-open").onclick = function() { sfx("tick"); draw(); $("shop-modal").classList.add("on"); };
+  $("shop-close").onclick = function() { sfx("tick"); $("shop-modal").classList.remove("on"); };
+  $("buy-can").onclick = function() {
+    if (S.copperCan || S.coins < 120) { sfx("err"); return; }
+    S.coins -= 120; S.copperCan = true; sfx("harvest"); bump("coins"); say("Bought Copper Watering Can!"); saveGame(); draw();
+  };
+  $("buy-chai").onclick = function() {
+    if (S.coins < 35) { sfx("err"); return; }
+    S.coins -= 35; S.en = Math.min(MAXE, S.en + 8); sfx("morning"); bump("coins"); bump("en"); say("Sipping Energy Chai! +8 Energy."); saveGame(); draw();
+  };
+  $("buy-scarecrow").onclick = function() {
+    if (S.scarecrow || S.coins < 200) { sfx("err"); return; }
+    S.coins -= 200; S.scarecrow = true; sfx("harvest"); bump("coins"); say("Scarecrow placed! 25% double-growth boost."); saveGame(); draw();
+  };
+  $("reset-game").onclick = function() {
+    store.del();
+    $("shop-modal").classList.remove("on");
+    fresh(1); say("Game reset. Pick Hoe to start farming!"); draw();
+  };
+  $("sleep").onclick = sleep;
+  $("snd").onclick = function() {
+    on = !on;
+    $("snd-icon").innerHTML = on
+      ? '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="#fff6df"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>'
+      : '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="#fff6df"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/>';
+    if (on) sfx("tick");
+  };
+
+  var isHid = false;
+  document.addEventListener("visibilitychange", function() {
+    if (document.hidden) { if (!isHid) { isHid = true; hold(true); } }
+    else if (isHid) { isHid = false; hold(false); }
+  });
+
+  var ssOpen = true, ssIntroDone = false, ssBusy = 0, ssStarting = false, ssGesture = false, ssConf = null;
+  var SND_ON = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="#fff6df"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>';
+  var SND_OFF = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="#fff6df"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/>';
+  Object.assign(SFX, {
+    intro: function() {
+      [523, 659, 784, 880, 1047].forEach(function(f, i) { note(f, 0.9, 0.06, i * 0.12); });
+      note(1319, 1.3, 0.045, 0.66); note(262, 1.8, 0.035, 0); note(392, 1.8, 0.025, 0.05);
+    },
+    pclick: function() { tone(480, 0.1, "sine", 0.13, 0, 760); note(784, 0.4, 0.05, 0.05); }
+  });
+  function ssReady() { return ssGesture || (navigator.userActivation && navigator.userActivation.hasBeenActive) || (AC && AC.state === "running"); }
+  function ssIntro() {
+    if (ssIntroDone || !ssOpen || !GAME_LOADED || document.hidden || !on || !ssReady()) return;
+    ssIntroDone = true; ssBusy = Date.now() + 1500;
+    try { SFX.intro(); } catch (e) {}
+  }
+  function ssTick() { if (Date.now() < ssBusy) return; ssBusy = Date.now() + 140; try { SFX.tick(); } catch (e) {} }
+  function ssSyncSound() {
+    $("ss-snd-icon").innerHTML = on ? SND_ON : SND_OFF; $("ss-p-sound").textContent = on ? "On" : "Off";
+    $("ss-sound").setAttribute("aria-pressed", on ? "false" : "true");
+  }
+  function ssToggleSound() { on = !on; $("snd-icon").innerHTML = on ? SND_ON : SND_OFF; ssSyncSound(); if (on) ssTick(); }
+  function ssPanel(open) { $("ss-panel").classList.toggle("on", open); }
+  (function ssBuild() {
+    var sp = document.querySelector(".sign-sprout"); if (sp) $("ss-title").insertBefore(sp.cloneNode(true), $("ss-title").firstChild);
+    [["seed", "t"], ["sprout", "t w"], ["leafy", "t w"], ["turnip", "t r"], ["berry", "t r"], ["pumpkin", "t r"]].forEach(function(o) {
+      var d = document.createElement("div"); d.className = "plot " + o[1]; d.innerHTML = ART[o[0]]; $("ss-field").appendChild(d);
+    });
+    ssSyncSound();
+    var main = document.querySelector("main"); if ("inert" in main) main.inert = true;
+    $("start-screen").addEventListener("pointerup", function(e) { ssGesture = true; if (!e.target.closest("#ss-play,#ss-sound,#ss-p-sound")) ssIntro(); });
+    $("start-screen").addEventListener("keydown", function(e) {
+      ssGesture = true;
+      if (e.key === "Escape" && $("ss-panel").classList.contains("on")) { ssPanel(false); return; }
+      if (!e.target.closest("#ss-play,#ss-sound,#ss-p-sound")) ssIntro();
+    });
+    $("ss-settings").onclick = function() { ssTick(); ssPanel(true); };
+    $("ss-close").onclick = function() { ssTick(); ssPanel(false); };
+    $("ss-sound").onclick = ssToggleSound; $("ss-p-sound").onclick = ssToggleSound;
+    $("ss-reset").onclick = function() {
+      var b = this;
+      if (!ssConf) {
+        b.textContent = "Tap again to confirm"; b.classList.add("confirm");
+        ssConf = setTimeout(function() { ssConf = null; b.textContent = "Reset"; b.classList.remove("confirm"); }, 3000);
+        return;
+      }
+      clearTimeout(ssConf); ssConf = null; b.classList.remove("confirm");
+      $("reset-game").onclick(); b.textContent = "Done";
+      setTimeout(function() { b.textContent = "Reset"; }, 1400);
+    };
+    $("ss-play").onclick = function() {
+      if (ssStarting || !ssOpen) return;
+      ssStarting = true; ssIntroDone = true; ssOpen = false;
+      try { SFX.pclick(); } catch (e) {}
+      $("start-screen").classList.add("out");
+      if ("inert" in main) main.inert = false;
+      setTimeout(function() { $("start-screen").hidden = true; }, 290);
+    };
+  })();
+
+  function goHome() {
+    if (S && S.sleeping) return;
+    saveGame();
+    $("home-confirm").classList.remove("on"); $("shop-modal").classList.remove("on");
+    ssOpen = true; ssStarting = false;
+    if (ssConf) { clearTimeout(ssConf); ssConf = null; }
+    $("ss-reset").textContent = "Reset"; $("ss-reset").classList.remove("confirm");
+    ssPanel(false); ssSyncSound();
+    var m = document.querySelector("main"); if ("inert" in m) m.inert = true;
+    $("start-screen").hidden = false; $("start-screen").classList.remove("out");
+  }
+  $("home-open").onclick = function() { sfx("tick"); $("home-confirm").classList.add("on"); };
+  $("hc-stay").onclick = function() { sfx("tick"); $("home-confirm").classList.remove("on"); };
+  $("hc-go").onclick = function() { sfx("tick"); goHome(); };
+
+  fresh(1);
+  draw();
+
+  function fitStage() {
+    var st = $("stage"), vw = window.innerWidth, vh = window.innerHeight;
+    st.style.cssText = "";
+    var land = vw > vh && vh <= 760;
+    if (land && vh < 360) {
+      var k2 = vh / 360;
+      st.style.cssText = "width:" + Math.min(900, vw / k2) + "px;height:360px;max-width:none;max-height:none;flex:none;transform:scale(" + k2 + ")";
+      return;
+    }
+    if (land || vh >= 860) return;
+    var k = vh / 860, W = Math.min(440, vw / k);
+    st.style.cssText = "width:" + W + "px;height:860px;max-width:none;max-height:none;flex:none;transform:scale(" + k + ")";
+  }
+  fitStage(); window.addEventListener("resize", fitStage); window.addEventListener("orientationchange", fitStage);
+
+  GAME_LOADED = true;
+  if (loadGame()) draw();
+  ssIntro();
+})();
+</script>
+</body>
+</html>
